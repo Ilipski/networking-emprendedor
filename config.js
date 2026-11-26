@@ -2,8 +2,8 @@
 window.NUBE_CONFIG = {
   // Canal de ntfy.sh por donde viajan las palabras. Si lo cambias, cámbialo aquí y vuelve a publicar.
   topic: "nube-networking-e2ff519b45",
-  // Dirección pública donde queda publicada la carpeta (GitHub Pages). El QR apunta a responder.html dentro de ella.
-  urlPublica: "https://ilipski.github.io/networking-emprendedor/",
+  // Dirección pública donde queda publicada la carpeta (Vercel). El QR apunta a responder.html dentro de ella.
+  urlPublica: "https://networking-emprendedor.vercel.app/",
   pregunta: "¿Cuáles son los desafíos del agro en el futuro?",
   // Respuestas máximas por celular
   maxRespuestas: 3,
