@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Networking Emprendedor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,700;8..60,800;8..60,900&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root {
+    --navy: #0b4a6e;
+    --navy-2: #12577f;
+    --celeste: #e3f4fc;
+    --celeste-2: #d2edf9;
+    --linea: rgba(110, 170, 205, .35);
+    --verde: #3a8f3e;
+    --teal: #1a9e9a;
+    --fah: #5f7a66;
+    --texto: #183447;
+    --serif: "Source Serif 4", Georgia, serif;
+    --sans: "Open Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #0d2433; overflow: hidden; }
+  body { display: grid; place-items: center; font-family: var(--sans); cursor: default; }
+  body.oculto-cursor { cursor: none; }
+
+  .stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform-origin: 0 0;
+    background: radial-gradient(ellipse at 50% 40%, #eef9fe 0%, var(--celeste) 55%, var(--celeste-2) 100%);
+    overflow: hidden;
+  }
+  #red { position: absolute; inset: 0; width: 1920px; height: 1080px; transition: opacity 1.2s ease; }
+  .stage[data-tipo="nube"] #red { opacity: .5; }
+  .stage[data-tipo="persona"] #red { opacity: .8; }
+
+  /* ---------- pie con logos ---------- */
+  .pie {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 190px;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center; gap: 110px;
+    box-shadow: 0 -20px 60px rgba(11, 74, 110, .06);
+    z-index: 5;
+  }
+  .pie::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, transparent, #9fd3ec 20%, var(--navy) 50%, #9fd3ec 80%, transparent);
+    transform-origin: center; animation: barra 1.6s cubic-bezier(.2,.8,.2,1) both .2s;
+  }
+  @keyframes barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .pie img { display: block; mix-blend-mode: multiply; opacity: 0; animation: logoIn .9s cubic-bezier(.2,.8,.2,1) forwards; }
+  .pie img.sago { height: 86px; animation-delay: .5s; }
+  .pie img.multi { height: 64px; animation-delay: .7s; }
+  .pie img.fah { height: 150px; animation-delay: .9s; }
+  .pie .sep { width: 2px; height: 80px; background: #e3edf2; }
+  @keyframes logoIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- slides ---------- */
+  .slide { position: absolute; left: 0; top: 0; width: 1920px; height: 890px; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s linear .7s; z-index: 2; }
+  .slide.activa { opacity: 1; visibility: visible; transition: opacity .7s ease .15s, visibility 0s; }
+
+  /* Portada */
+  .portada { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .portada h1 {
+    font-family: var(--serif); font-weight: 800; color: var(--navy);
+    font-size: 176px; line-height: .98; letter-spacing: 1px;
+  }
+  .portada h1 .linea { display: block; overflow: hidden; padding: 0 20px 8px; }
+  .letra { display: inline-block; opacity: 0; transform: translateY(110%); }
+  .activa .letra { animation: letra 1s cubic-bezier(.2,.9,.25,1) forwards; animation-delay: calc(.25s + var(--i) * .045s); }
+  @keyframes letra { to { opacity: 1; transform: none; } }
+  .portada .sub {
+    margin-top: 34px; display: flex; align-items: center; gap: 30px;
+    font-weight: 800; font-size: 46px; color: var(--navy); letter-spacing: 1px;
+    opacity: 0;
+  }
+  .activa .sub { animation: aparecer .9s ease forwards 1.2s; }
+  .sub .raya { height: 3px; width: 140px; background: var(--navy); opacity: .5; transform: scaleX(0); }
+  .sub .raya.izq { transform-origin: right; }
+  .sub .raya.der { transform-origin: left; }
+  .activa .sub .raya { animation: raya 1s cubic-bezier(.2,.8,.2,1) forwards 1.4s; }
+  @keyframes raya { to { transform: scaleX(1); } }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .portada .fecha-chip {
+    margin-top: 44px; padding: 12px 30px; border-radius: 999px;
+    background: rgba(255,255,255,.7); border: 2px solid rgba(11,74,110,.15);
+    font-weight: 700; font-size: 26px; color: var(--navy-2); letter-spacing: 3px; text-transform: uppercase;
+    opacity: 0;
+  }
+  .activa .fecha-chip { animation: aparecer .9s ease forwards 1.7s; }
+
+  /* Persona */
+  .persona { display: grid; grid-template-columns: 760px 1fr; align-items: center; padding: 0 150px 0 170px; gap: 40px; }
+  .foto-wrap { position: relative; width: 560px; height: 560px; justify-self: center; }
+  .foto {
+    position: absolute; inset: 40px; border-radius: 50%; overflow: hidden;
+    background: linear-gradient(135deg, #2c6f97, var(--navy));
+    box-shadow: 0 30px 70px rgba(11, 74, 110, .25);
+    opacity: 0; transform: scale(.6);
+  }
+  .activa .foto { animation: fotoIn 1.1s cubic-bezier(.2,1.1,.3,1) forwards .35s; }
+  @keyframes fotoIn { to { opacity: 1; transform: scale(1); } }
+  .foto img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.12); }
+  .activa .foto img { animation: kenburns 14s ease-out forwards .35s; }
+  @keyframes kenburns { to { transform: scale(1); } }
+  .foto .iniciales { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 800; font-size: 180px; color: #fff; letter-spacing: 4px; }
+  .anillo { position: absolute; inset: 0; width: 560px; height: 560px; transform: rotate(-90deg); }
+  .anillo circle { fill: none; stroke-linecap: round; }
+  .anillo .a1 { stroke: var(--navy); stroke-width: 5; stroke-dasharray: 1700; stroke-dashoffset: 1700; }
+  .anillo .a2 { stroke: #7cc3e3; stroke-width: 3; stroke-dasharray: 6 18; opacity: 0; }
+  .activa .anillo .a1 { animation: trazo 1.8s cubic-bezier(.6,0,.2,1) forwards .6s; }
+  .activa .anillo .a2 { animation: aparecer 1s ease forwards 1.4s; }
+  @keyframes trazo { to { stroke-dashoffset: 0; } }
+  .orbita { position: absolute; inset: 0; animation: girar 18s linear infinite; }
+  .orbita.o2 { animation-duration: 26s; animation-direction: reverse; }
+  .orbita span { position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 6px rgba(11,74,110,.12); opacity: 0; }
+  .orbita.o2 span { top: auto; bottom: 14px; left: 14%; width: 12px; height: 12px; background: #4fa9d4; }
+  .activa .orbita span { animation: aparecer .8s ease forwards 2.1s; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+
+  .texto-persona { padding-right: 20px; }
+  .etiqueta { display: flex; align-items: center; gap: 22px; font-weight: 800; font-size: 28px; letter-spacing: 7px; color: #3f8db8; text-transform: uppercase; opacity: 0; }
+  .etiqueta::before { content: ""; width: 0; height: 3px; background: #3f8db8; transition: none; }
+  .activa .etiqueta { animation: aparecer .8s ease forwards .4s; }
+  .activa .etiqueta::before { animation: crecer .9s cubic-bezier(.2,.8,.2,1) forwards .6s; }
+  @keyframes crecer { to { width: 80px; } }
+  .nombre { margin-top: 26px; font-family: var(--serif); font-weight: 800; font-size: 124px; line-height: 1; color: var(--navy); }
+  .nombre .linea { display: block; overflow: hidden; padding-bottom: 10px; }
+  .nombre .linea > span { display: inline-block; transform: translateY(110%); }
+  .activa .nombre .linea > span { animation: subir 1s cubic-bezier(.2,.9,.25,1) forwards; }
+  .activa .nombre .linea:nth-child(1) > span { animation-delay: .8s; }
+  .activa .nombre .linea:nth-child(2) > span { animation-delay: .95s; }
+  @keyframes subir { to { transform: none; } }
+  .empresa { margin-top: 34px; display: flex; align-items: center; gap: 20px; font-size: 52px; font-weight: 700; color: var(--texto); opacity: 0; }
+  .empresa svg { width: 50px; height: 50px; flex: none; color: #3f8db8; }
+  .activa .empresa { animation: aparecer .9s ease forwards 1.3s; }
+  .chip { margin-top: 30px; display: inline-flex; align-items: center; gap: 14px; padding: 14px 30px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 700; font-size: 30px; letter-spacing: .5px; opacity: 0; transform: translateX(-20px); }
+  .chip::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #7fd0f3; }
+  .activa .chip { animation: chipIn .8s cubic-bezier(.2,.8,.2,1) forwards 1.6s; }
+  @keyframes chipIn { to { opacity: 1; transform: none; } }
+  .contador { position: absolute; right: 110px; top: 70px; font-weight: 800; font-size: 26px; letter-spacing: 4px; color: rgba(11,74,110,.45); opacity: 0; }
+  .contador b { color: var(--navy); }
+  .activa .contador { animation: aparecer .8s ease forwards .3s; }
+
+  /* Nube */
+  .nube-slide { padding: 64px 90px 0; }
+  .nube-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 60px; }
+  .nube-cab .etiqueta { font-size: 24px; letter-spacing: 6px; }
+  .pregunta { margin-top: 16px; font-family: var(--serif); font-weight: 800; font-size: 58px; line-height: 1.08; color: var(--navy); max-width: 1300px; opacity: 0; }
+  .activa .pregunta { animation: aparecer 1s ease forwards .5s; }
+  .qr-card {
+    position: absolute; right: 90px; top: 64px; width: 400px;
+    background: #fff; border-radius: 28px; padding: 30px 30px 26px; text-align: center;
+    box-shadow: 0 30px 70px rgba(11,74,110,.18);
+    opacity: 0; transform: translateY(30px) scale(.95);
+  }
+  .activa .qr-card { animation: qrIn 1s cubic-bezier(.2,1,.3,1) forwards .8s; }
+  @keyframes qrIn { to { opacity: 1; transform: none; } }
+  #qr { width: 340px; height: 340px; margin: 0 auto; display: block; }
+  #qr svg { width: 100%; height: 100%; display: block; }
+  .qr-card .paso { margin-top: 18px; font-weight: 800; font-size: 30px; color: var(--navy); line-height: 1.2; }
+  .qr-card .url { margin-top: 10px; font-size: 18px; color: #5a7d92; word-break: break-all; font-weight: 600; }
+  .estado { margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: #5a7d92; letter-spacing: 1px; text-transform: uppercase; }
+  .estado i { width: 12px; height: 12px; border-radius: 50%; background: #c3ccd2; }
+  .estado.vivo i { background: #2fbf5b; animation: latido 1.6s ease-in-out infinite; }
+  .estado.error i { background: #e0553f; }
+  @keyframes latido { 0%,100% { box-shadow: 0 0 0 0 rgba(47,191,91,.5); } 50% { box-shadow: 0 0 0 9px rgba(47,191,91,0); } }
+
+  .nube { position: absolute; left: 90px; top: 250px; width: 1260px; height: 600px; }
+  .nube .w { position: absolute; left: 0; top: 0; white-space: nowrap; font-family: var(--sans); font-weight: 800; line-height: 1;
+    transition: transform .9s cubic-bezier(.3,1.2,.4,1), font-size .9s cubic-bezier(.3,1.2,.4,1); will-change: transform; }
+  .nube .wi { display: inline-block; }
+  .nube .wi.cae { animation: caer 1.1s cubic-bezier(.25,1.3,.45,1) both; }
+  .nube .wi.pop { animation: pop .7s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes caer { 0% { opacity: 0; transform: translateY(-520px) rotate(-10deg) scale(.7); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+  .nube-vacia { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-size: 38px; font-weight: 700; color: rgba(11,74,110,.55); transition: opacity .6s; }
+  .nube-vacia .puntos span { display: inline-block; animation: puntito 1.4s ease-in-out infinite; }
+  .nube-vacia .puntos span:nth-child(2) { animation-delay: .2s; }
+  .nube-vacia .puntos span:nth-child(3) { animation-delay: .4s; }
+  @keyframes puntito { 0%,100% { opacity: .2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-8px); } }
+  .total { position: absolute; right: 90px; top: 690px; width: 400px; text-align: center; font-weight: 700; font-size: 24px; color: rgba(11,74,110,.6); }
+  .total b { display: block; font-family: var(--serif); font-size: 84px; font-weight: 800; color: var(--navy); line-height: 1; }
+
+  /* Ayuda */
+  .ayuda { position: fixed; left: 20px; bottom: 20px; z-index: 50; background: rgba(13,36,51,.92); color: #e8f4fa; padding: 18px 22px; border-radius: 14px; font: 600 14px/1.7 var(--sans); display: none; }
+  .ayuda.ver { display: block; }
+  .ayuda kbd { display: inline-block; min-width: 26px; padding: 0 7px; margin-right: 6px; border-radius: 6px; background: #24495f; text-align: center; font: 700 13px/22px var(--sans); }
+  .aviso { position: fixed; left: 50%; top: 24px; transform: translateX(-50%); z-index: 50; background: rgba(13,36,51,.92); color: #fff; padding: 10px 20px; border-radius: 999px; font: 700 15px var(--sans); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .aviso.ver { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="red" width="1920" height="1080"></canvas>
+
+  <!-- 1. Portada -->
+  <section class="slide portada" data-tipo="portada">
+    <h1>
+      <span class="linea" data-letras>NETWORKING</span>
+      <span class="linea" data-letras>EMPRENDEDOR</span>
+    </h1>
+    <div class="sub"><span class="raya izq"></span>SAGO A.G. - MULTIGREMIAL<span class="raya der"></span></div>
+  </section>
+
+  <!-- 2-4. Historias que inspiran -->
+  <section class="slide persona" data-tipo="persona">
+    <div class="foto-wrap">
+      <svg class="anillo" viewBox="0 0 560 560"><circle class="a2" cx="280" cy="280" r="272"/><circle class="a1" cx="280" cy="280" r="262"/></svg>
+      <div class="orbita"><span></span></div>
+      <div class="orbita o2"><span></span></div>
+      <div class="foto"><img src="img/angela.jpg" alt="Angela Fischer"></div>
+    </div>
+    <div class="texto-persona">
+      <div class="etiqueta">Historias que inspiran</div>
+      <div class="nombre"><span class="linea"><span>Angela</span></span><span class="linea"><span>Fischer</span></span></div>
+      <div class="empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Construcción FyH</div>
+      <div class="chip">Emprendedora FAH</div>
+    </div>
+    <div class="contador"><b>01</b> / 03</div>
+  </section>
+
+  <section class="slide persona" data-tipo="persona">
+    <div class="foto-wrap">
+      <svg class="anillo" viewBox="0 0 560 560"><circle class="a2" cx="280" cy="280" r="272"/><circle class="a1" cx="280" cy="280" r="262"/></svg>
+      <div class="orbita"><span></span></div>
+      <div class="orbita o2"><span></span></div>
+      <div class="foto"><img src="img/joshua.jpg" alt="Joshua Paredes"></div>
+    </div>
+    <div class="texto-persona">
+      <div class="etiqueta">Historias que inspiran</div>
+      <div class="nombre"><span class="linea"><span>Joshua</span></span><span class="linea"><span>Paredes</span></span></div>
+      <div class="empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>VeterCow</div>
+      <div class="chip">Emprendedor FAH</div>
+    </div>
+    <div class="contador"><b>02</b> / 03</div>
+  </section>
+
+  <section class="slide persona" data-tipo="persona">
+    <div class="foto-wrap">
+      <svg class="anillo" viewBox="0 0 560 560"><circle class="a2" cx="280" cy="280" r="272"/><circle class="a1" cx="280" cy="280" r="262"/></svg>
+      <div class="orbita"><span></span></div>
+      <div class="orbita o2"><span></span></div>
+      <!-- Cuando llegue la foto: reemplazar el div .iniciales por <img src="img/jorge.jpg" alt="Jorge Pacheco"> -->
+      <div class="foto"><div class="iniciales">JP</div></div>
+    </div>
+    <div class="texto-persona">
+      <div class="etiqueta">Historias que inspiran</div>
+      <div class="nombre"><span class="linea"><span>Jorge</span></span><span class="linea"><span>Pacheco</span></span></div>
+      <div class="empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Compas Marine</div>
+      <div class="chip">Emprendedor Endeavor</div>
+    </div>
+    <div class="contador"><b>03</b> / 03</div>
+  </section>
+
+  <!-- 5. Nube de palabras -->
+  <section class="slide nube-slide" data-tipo="nube">
+    <div class="nube-cab">
+      <div>
+        <div class="etiqueta">Participa · Responde en una palabra</div>
+        <div class="pregunta" id="pregunta"></div>
+      </div>
+    </div>
+    <div class="nube" id="nube">
+      <div class="nube-vacia" id="vacia"><div>Esperando las primeras palabras<span class="puntos"><span>.</span><span>.</span><span>.</span></span></div></div>
+    </div>
+    <div class="qr-card">
+      <div id="qr"></div>
+      <div class="paso">Escanea y responde</div>
+      <div class="estado" id="estado"><i></i><span>Conectando</span></div>
+    </div>
+    <div class="total"><b id="total">0</b>respuestas</div>
+  </section>
+
+  <footer class="pie">
+    <img class="sago" src="img/logo-sago.png" alt="SAGO">
+    <span class="sep"></span>
+    <img class="multi" src="img/logo-multigremial.png" alt="Multigremial Nacional">
+    <span class="sep"></span>
+    <img class="fah" src="img/logo-fah.png" alt="Fundación Antonio Hitschfeld 5 años">
+  </footer>
+</div>
+
+<div class="ayuda" id="ayuda">
+  <div><kbd>→</kbd> / <kbd>Espacio</kbd> / clic: siguiente</div>
+  <div><kbd>←</kbd>: anterior · <kbd>1</kbd>–<kbd>5</kbd>: ir a lámina</div>
+  <div><kbd>F</kbd>: pantalla completa</div>
+  <div><kbd>T</kbd>: palabra de prueba (solo en esta pantalla)</div>
+  <div><kbd>R</kbd>: vaciar la nube (pide confirmar)</div>
+  <div><kbd>H</kbd>: mostrar/ocultar esta ayuda</div>
+</div>
+<div class="aviso" id="aviso"></div>
+
+<script>
+(function () {
+  const CFG = window.NUBE_CONFIG;
+  const FILTRO = window.NUBE_FILTRO;
+  const stage = document.getElementById("stage");
+  const slides = [...document.querySelectorAll(".slide")];
+
+  /* ---------- escala 1920x1080 a la ventana ---------- */
+  function escalar() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
+  }
+  addEventListener("resize", escalar); escalar();
+
+  /* ---------- letras del título ---------- */
+  document.querySelectorAll("[data-letras]").forEach((el, li) => {
+    const txt = el.textContent; el.textContent = "";
+    [...txt].forEach((c, i) => {
+      const s = document.createElement("span");
+      s.className = "letra"; s.textContent = c;
+      s.style.setProperty("--i", i + li * 4);
+      el.appendChild(s);
+    });
+  });
+
+  /* ---------- navegación ---------- */
+  let actual = 0;
+  function ir(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle("activa", i === n));
+    actual = n;
+    stage.dataset.tipo = slides[n].dataset.tipo;
+    try { history.replaceState(null, "", "#" + (n + 1)); } catch (e) {}
+    if (slides[n].dataset.tipo === "nube") requestAnimationFrame(() => render(true));
+  }
+  const inicial = parseInt(location.hash.slice(1), 10);
+  ir(Number.isFinite(inicial) ? inicial - 1 : 0);
+
+  addEventListener("keydown", (e) => {
+    const k = e.key;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); ir(actual + 1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); ir(actual - 1); }
+    else if (/^[1-9]$/.test(k)) ir(parseInt(k, 10) - 1);
+    else if (k === "f" || k === "F") pantallaCompleta();
+    else if (k === "h" || k === "H") document.getElementById("ayuda").classList.toggle("ver");
+    else if (k === "t" || k === "T") palabraPrueba();
+    else if (k === "r" || k === "R") vaciar();
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".ayuda")) ir(actual + 1); });
+  document.addEventListener("contextmenu", (e) => { e.preventDefault(); ir(actual - 1); });
+  function pantallaCompleta() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.();
+  }
+  let tCursor;
+  addEventListener("mousemove", () => {
+    document.body.classList.remove("oculto-cursor");
+    clearTimeout(tCursor); tCursor = setTimeout(() => document.body.classList.add("oculto-cursor"), 2500);
+  });
+  function aviso(txt) {
+    const a = document.getElementById("aviso"); a.textContent = txt; a.classList.add("ver");
+    clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), 2200);
+  }
+
+  /* ---------- fondo: red de personas en movimiento ---------- */
+  const cv = document.getElementById("red"), ctx = cv.getContext("2d");
+  const W = 1920, H = 1080;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const nodos = [];
+  const N = 30;
+  for (let i = 0; i < N; i++) {
+    const r = Math.random() < .25 ? rnd(46, 66) : rnd(20, 38);
+    nodos.push({ x: rnd(0, W), y: rnd(0, H - 120), r, vx: rnd(-.22, .22), vy: rnd(-.16, .16), fase: rnd(0, 6.28) });
+  }
+  const pulsos = [];
+  const DIST = 360;
+  function persona(x, y, r, a) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${.55 * a})`; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = `rgba(120,175,208,${.45 * a})`; ctx.stroke();
+    ctx.clip();
+    ctx.fillStyle = `rgba(122,170,200,${.55 * a})`;
+    ctx.beginPath(); ctx.arc(x, y - r * .18, r * .3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, y + r * .72, r * .58, r * .5, 0, Math.PI, 0); ctx.fill();
+    ctx.restore();
+  }
+  let ultimoPulso = 0;
+  function cuadro(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const n of nodos) {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < -80) n.x = W + 80; if (n.x > W + 80) n.x = -80;
+      if (n.y < -80) n.y = H + 40; if (n.y > H + 40) n.y = -80;
+    }
+    // líneas
+    const pares = [];
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      const a = nodos[i], b = nodos[j];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < DIST) {
+        const al = (1 - d / DIST);
+        ctx.strokeStyle = `rgba(120,175,208,${.42 * al})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        pares.push([a, b]);
+      }
+    }
+    // pulsos que viajan por las conexiones
+    if (t - ultimoPulso > 380 && pares.length) {
+      ultimoPulso = t;
+      const [a, b] = pares[Math.floor(Math.random() * pares.length)];
+      pulsos.push({ a, b, p: 0, v: rnd(.006, .012) });
+    }
+    for (let i = pulsos.length - 1; i >= 0; i--) {
+      const q = pulsos[i]; q.p += q.v;
+      if (q.p >= 1) { pulsos.splice(i, 1); continue; }
+      const x = q.a.x + (q.b.x - q.a.x) * q.p, y = q.a.y + (q.b.y - q.a.y) * q.p;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 14);
+      g.addColorStop(0, "rgba(63,141,184,.9)"); g.addColorStop(1, "rgba(63,141,184,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const n of nodos) {
+      const resp = 1 + Math.sin(t / 1400 + n.fase) * .04;
+      persona(n.x, n.y, n.r * resp, .9);
+    }
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+
+  /* ---------- QR ---------- */
+  document.getElementById("pregunta").textContent = CFG.pregunta;
+  const urlResponder = new URL("responder.html", CFG.urlPublica || location.href).href;
+  try {
+    const qr = qrcode(0, "M"); qr.addData(urlResponder); qr.make();
+    document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+    const svg = document.querySelector("#qr svg");
+    svg.querySelectorAll("path, rect").forEach((p) => { if (p.getAttribute("fill") === "#000000") p.setAttribute("fill", "#0b4a6e"); });
+  } catch (e) {
+    document.getElementById("qr").textContent = urlResponder;
+  }
+
+  /* ---------- nube de palabras ---------- */
+  const nube = document.getElementById("nube");
+  const vacia = document.getElementById("vacia");
+  const NW = 1260, NH = 600;
+  const palabras = new Map(); // clave -> {texto, n, orden, el, inner}
+  let orden = 0, total = 0;
+  const colores = ["#0b4a6e", "#1a9e9a", "#3a8f3e", "#3f8db8", "#5f7a66", "#e07a2e", "#12577f", "#2f9e7a"];
+  const medidor = document.createElement("canvas").getContext("2d");
+
+  function colorDe(clave) {
+    let h = 0; for (const c of clave) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return colores[h % colores.length];
+  }
+  function bonito(txt) { return txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase(); }
+
+  function agregar(textoCrudo, local) {
+    const texto = FILTRO.limpiar(textoCrudo).slice(0, CFG.maxLargo);
+    if (!FILTRO.esValida(texto)) return;
+    const clave = FILTRO.clave(texto);
+    total++;
+    document.getElementById("total").textContent = total;
+    let w = palabras.get(clave);
+    if (w) {
+      w.n++;
+      w.inner.classList.remove("pop", "cae"); void w.inner.offsetWidth; w.inner.classList.add("pop");
+    } else {
+      const el = document.createElement("div"); el.className = "w";
+      const inner = document.createElement("span"); inner.className = "wi cae";
+      inner.textContent = bonito(texto);
+      el.style.color = colorDe(clave);
+      el.appendChild(inner); nube.appendChild(el);
+      w = { texto: bonito(texto), n: 1, orden: orden++, el, inner, nuevo: true };
+      palabras.set(clave, w);
+    }
+    render();
+  }
+
+  function tamano(n, max) {
+    const t = max > 1 ? (n - 1) / (max - 1) : 0;
+    return 34 + 106 * Math.sqrt(t);
+  }
+
+  function chocan(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function disponer(lista, escala) {
+    const max = Math.max(...lista.map((w) => w.n));
+    const puestos = [];
+    const res = new Map();
+    const cx = NW / 2, cy = NH / 2;
+    for (const w of lista) {
+      const fs = Math.max(20, tamano(w.n, max) * escala);
+      medidor.font = `800 ${fs}px "Open Sans"`;
+      const ancho = medidor.measureText(w.texto).width + 18, alto = fs * 1.1 + 8;
+      let ok = null;
+      for (let i = 0; i < 4000; i++) {
+        const ang = i * .18, rad = 2.2 * ang;
+        const x = cx + rad * Math.cos(ang) * 1.7 - ancho / 2;
+        const y = cy + rad * Math.sin(ang) - alto / 2;
+        if (x < 0 || y < 0 || x + ancho > NW || y + alto > NH) { if (rad > NW) break; continue; }
+        const r = { x, y, w: ancho, h: alto };
+        if (!puestos.some((p) => chocan(p, r))) { ok = r; break; }
+      }
+      if (!ok) return null;
+      puestos.push(ok);
+      res.set(w, { x: ok.x + ancho / 2, y: ok.y + alto / 2, fs });
+    }
+    return res;
+  }
+
+  let pendiente = false;
+  function render(inmediato) {
+    if (pendiente && !inmediato) return;
+    pendiente = true;
+    requestAnimationFrame(() => {
+      pendiente = false;
+      vacia.style.opacity = palabras.size ? 0 : 1;
+      if (!palabras.size) return;
+      let lista = [...palabras.values()].sort((a, b) => b.n - a.n || a.orden - b.orden);
+      const visibles = lista.slice(0, 70);
+      lista.slice(70).forEach((w) => (w.el.style.display = "none"));
+      let pos = null;
+      for (let esc = 1; esc > .25 && !pos; esc *= .9) pos = disponer(visibles, esc);
+      if (!pos) return;
+      for (const w of visibles) {
+        const p = pos.get(w);
+        w.el.style.display = "";
+        if (w.nuevo) { w.el.style.transition = "none"; }
+        w.el.style.fontSize = p.fs + "px";
+        w.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
+        if (w.nuevo) { void w.el.offsetWidth; w.el.style.transition = ""; w.nuevo = false; }
+      }
+    });
+  }
+
+  /* ---------- conexión en vivo con ntfy ---------- */
+  const estado = document.getElementById("estado");
+  function setEstado(cls, txt) { estado.className = "estado " + cls; estado.querySelector("span").textContent = txt; }
+  const CLAVE_DESDE = "nube_desde_" + CFG.topic;
+  function leerDesde() { try { return localStorage.getItem(CLAVE_DESDE) || "all"; } catch (e) { return "all"; } }
+  let desde = leerDesde();
+  const vistos = new Set();
+  let fuente = null, ultimoTs = null;
+
+  function conectar() {
+    if (fuente) fuente.close();
+    const since = ultimoTs ? String(ultimoTs) : desde;
+    fuente = new EventSource(`https://ntfy.sh/${encodeURIComponent(CFG.topic)}/sse?since=${encodeURIComponent(since)}`);
+    fuente.onopen = () => setEstado("vivo", "En vivo");
+    fuente.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.event !== "message" || !m.id || vistos.has(m.id)) return;
+      vistos.add(m.id);
+      if (m.time) ultimoTs = m.time;
+      agregar(m.message || "");
+    };
+    fuente.onerror = () => {
+      setEstado("error", "Reconectando");
+      // EventSource reintenta solo; si se cerró del todo, reconectamos nosotros
+      if (fuente.readyState === EventSource.CLOSED) setTimeout(conectar, 3000);
+    };
+  }
+  conectar();
+
+  function vaciar() {
+    if (!confirm("¿Vaciar la nube? Las palabras enviadas hasta ahora dejarán de mostrarse en esta pantalla.")) return;
+    desde = String(Math.floor(Date.now() / 1000));
+    try { localStorage.setItem(CLAVE_DESDE, desde); } catch (e) {}
+    palabras.forEach((w) => w.el.remove()); palabras.clear();
+    total = 0; orden = 0; ultimoTs = null;
+    document.getElementById("total").textContent = 0;
+    render(true); conectar(); aviso("Nube vaciada");
+  }
+
+  const prueba = ["Tecnología", "Agua", "Sustentabilidad", "Relevo generacional", "Innovación", "Mercados", "Clima", "Tecnología", "Asociatividad", "Costos", "Agua", "Tecnología", "Datos", "Mano de obra", "Innovación", "Exportar", "Agua", "Suelo", "Tecnología", "Jóvenes"];
+  let ip = 0;
+  function palabraPrueba() { agregar(prueba[ip++ % prueba.length], true); aviso("Palabra de prueba (no se envía a nadie)"); }
+
+  document.fonts && document.fonts.ready.then(() => render(true));
+})();
+</script>
+</body>
+</html>
