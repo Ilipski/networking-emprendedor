@@ -6,7 +6,7 @@
 <title>Networking Emprendedor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,700;8..60,800;8..60,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@500;600;700;800&family=Noto+Serif+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
@@ -20,7 +20,7 @@
     --teal: #1a9e9a;
     --fah: #5f7a66;
     --texto: #183447;
-    --serif: "Source Serif 4", Georgia, serif;
+    --serif: "Noto Serif Display", Georgia, serif;
     --sans: "Open Sans", system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,8 +36,8 @@
     overflow: hidden;
   }
   #red { position: absolute; inset: 0; width: 1920px; height: 1080px; transition: opacity 1.2s ease; }
-  .stage[data-tipo="nube"] #red { opacity: .5; }
-  .stage[data-tipo="persona"] #red { opacity: .8; }
+  .stage[data-tipo="nube"] #red { opacity: .75; }
+  .stage[data-tipo="persona"] #red { opacity: 1; }
 
   /* ---------- pie con logos ---------- */
   .pie {
@@ -143,9 +143,6 @@
   .chip::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #7fd0f3; }
   .activa .chip { animation: chipIn .8s cubic-bezier(.2,.8,.2,1) forwards 1.6s; }
   @keyframes chipIn { to { opacity: 1; transform: none; } }
-  .contador { position: absolute; right: 110px; top: 70px; font-weight: 800; font-size: 26px; letter-spacing: 4px; color: rgba(11,74,110,.45); opacity: 0; }
-  .contador b { color: var(--navy); }
-  .activa .contador { animation: aparecer .8s ease forwards .3s; }
 
   /* Nube */
   .nube-slide { padding: 64px 90px 0; }
@@ -222,7 +219,6 @@
       <div class="empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Construcción FyH</div>
       <div class="chip">Emprendedora FAH</div>
     </div>
-    <div class="contador"><b>01</b> / 03</div>
   </section>
 
   <section class="slide persona" data-tipo="persona">
@@ -238,7 +234,6 @@
       <div class="empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>VeterCow</div>
       <div class="chip">Emprendedor FAH</div>
     </div>
-    <div class="contador"><b>02</b> / 03</div>
   </section>
 
   <section class="slide persona" data-tipo="persona">
@@ -246,8 +241,7 @@
       <svg class="anillo" viewBox="0 0 560 560"><circle class="a2" cx="280" cy="280" r="272"/><circle class="a1" cx="280" cy="280" r="262"/></svg>
       <div class="orbita"><span></span></div>
       <div class="orbita o2"><span></span></div>
-      <!-- Cuando llegue la foto: reemplazar el div .iniciales por <img src="img/jorge.jpg" alt="Jorge Pacheco"> -->
-      <div class="foto"><div class="iniciales">JP</div></div>
+      <div class="foto"><img src="img/jorge.jpg" alt="Jorge Pacheco"></div>
     </div>
     <div class="texto-persona">
       <div class="etiqueta">Historias que inspiran</div>
@@ -255,7 +249,6 @@
       <div class="empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>Compas Marine</div>
       <div class="chip">Emprendedor Endeavor</div>
     </div>
-    <div class="contador"><b>03</b> / 03</div>
   </section>
 
   <!-- 5. Nube de palabras -->
@@ -328,6 +321,7 @@
     slides.forEach((s, i) => s.classList.toggle("activa", i === n));
     actual = n;
     stage.dataset.tipo = slides[n].dataset.tipo;
+    window.__fondoFoco && window.__fondoFoco(slides[n].dataset.tipo);
     try { history.replaceState(null, "", "#" + (n + 1)); } catch (e) {}
     if (slides[n].dataset.tipo === "nube") requestAnimationFrame(() => render(true));
   }
@@ -360,67 +354,173 @@
     clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), 2200);
   }
 
-  /* ---------- fondo: red de personas en movimiento ---------- */
+  /* ---------- fondo: constelación de personas ---------- */
   const cv = document.getElementById("red"), ctx = cv.getContext("2d");
   const W = 1920, H = 1080;
+  const DPR = Math.min(1.5, window.devicePixelRatio || 1);
+  cv.width = W * DPR; cv.height = H * DPR; ctx.scale(DPR, DPR);
   const rnd = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+  // Sprite de cada persona (se dibuja una vez y se reutiliza: animación fluida)
+  const sprites = new Map();
+  function sprite(r) {
+    const k = Math.round(r);
+    if (sprites.has(k)) return sprites.get(k);
+    const pad = Math.ceil(k * .9), s = (k + pad) * 2;
+    const c = document.createElement("canvas"); c.width = s * DPR; c.height = s * DPR;
+    const g = c.getContext("2d"); g.scale(DPR, DPR);
+    const x = s / 2, y = s / 2;
+    g.save();
+    g.shadowColor = "rgba(11,74,110,.16)"; g.shadowBlur = k * .7; g.shadowOffsetY = k * .18;
+    g.beginPath(); g.arc(x, y, k, 0, Math.PI * 2);
+    const fondo = g.createLinearGradient(x, y - k, x, y + k);
+    fondo.addColorStop(0, "#ffffff"); fondo.addColorStop(1, "#eef8fd");
+    g.fillStyle = fondo; g.fill();
+    g.restore();
+    g.lineWidth = Math.max(1.2, k * .05); g.strokeStyle = "rgba(118,178,212,.55)";
+    g.beginPath(); g.arc(x, y, k - g.lineWidth / 2, 0, Math.PI * 2); g.stroke();
+    g.save(); g.beginPath(); g.arc(x, y, k - g.lineWidth, 0, Math.PI * 2); g.clip();
+    const ic = g.createLinearGradient(x, y - k * .5, x, y + k);
+    ic.addColorStop(0, "#8cc3e0"); ic.addColorStop(1, "#6aa8cc");
+    g.fillStyle = ic;
+    g.beginPath(); g.arc(x, y - k * .2, k * .29, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(x, y + k * .74, k * .6, k * .5, 0, Math.PI, 0); g.fill();
+    g.restore();
+    const o = { c, s }; sprites.set(k, o); return o;
+  }
+
+  // Personas repartidas en una grilla con variación (sin amontonarse), en 3 profundidades
   const nodos = [];
-  const N = 30;
-  for (let i = 0; i < N; i++) {
-    const r = Math.random() < .25 ? rnd(46, 66) : rnd(20, 38);
-    nodos.push({ x: rnd(0, W), y: rnd(0, H - 120), r, vx: rnd(-.22, .22), vy: rnd(-.16, .16), fase: rnd(0, 6.28) });
+  const COLS = 9, FILAS = 5;
+  for (let f = 0; f < FILAS; f++) for (let c = 0; c < COLS; c++) {
+    if (Math.random() < .18) continue;
+    const z = Math.random() < .2 ? 1 : Math.random() < .55 ? .72 : .45;
+    const r = z === 1 ? rnd(42, 56) : z > .7 ? rnd(26, 33) : rnd(15, 20);
+    nodos.push({
+      ax: (c + .5) * (W + 160) / COLS - 80 + rnd(-70, 70),
+      ay: (f + .5) * (H - 60) / FILAS - 40 + rnd(-60, 60),
+      r, z, x: 0, y: 0, a: 1, brillo: 0,
+      A1: rnd(25, 55) * z, A2: rnd(12, 28) * z,
+      w1: rnd(.00006, .00013), w2: rnd(.00011, .0002),
+      p1: rnd(0, 6.28), p2: rnd(0, 6.28), p3: rnd(0, 6.28),
+    });
   }
+  nodos.sort((a, b) => a.z - b.z);
+
+  // Polvo luminoso que sube muy lento
+  const polvo = Array.from({ length: 46 }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1.2, 3.2), v: rnd(.06, .2), f: rnd(0, 6.28) }));
+
+  // Pulsos de luz que viajan entre personas conectadas
   const pulsos = [];
-  const DIST = 360;
-  function persona(x, y, r, a) {
-    ctx.save();
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${.55 * a})`; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = `rgba(120,175,208,${.45 * a})`; ctx.stroke();
-    ctx.clip();
-    ctx.fillStyle = `rgba(122,170,200,${.55 * a})`;
-    ctx.beginPath(); ctx.arc(x, y - r * .18, r * .3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(x, y + r * .72, r * .58, r * .5, 0, Math.PI, 0); ctx.fill();
-    ctx.restore();
-  }
   let ultimoPulso = 0;
+
+  // Atenúa lo que queda detrás de los textos centrales
+  let foco = { x: 960, y: 400, rx: 720, ry: 330 };
+  function mascara(x, y) {
+    const d = Math.hypot((x - foco.x) / foco.rx, (y - foco.y) / foco.ry);
+    return .28 + .72 * smooth(.55, 1.25, d);
+  }
+  window.__fondoFoco = (tipo) => {
+    foco = tipo === "persona" ? { x: 1240, y: 430, rx: 620, ry: 330 }
+         : tipo === "nube" ? { x: 700, y: 500, rx: 720, ry: 380 }
+         : { x: 960, y: 400, rx: 720, ry: 330 };
+  };
+  window.__fondoFoco(stage.dataset.tipo);
+
   function cuadro(t) {
     ctx.clearRect(0, 0, W, H);
+
+    // Luces suaves de fondo (aurora)
+    const luces = [
+      [480 + Math.sin(t / 9000) * 220, 300 + Math.cos(t / 11000) * 120, 620, "rgba(255,255,255,.75)"],
+      [1500 + Math.cos(t / 10000) * 200, 640 + Math.sin(t / 8000) * 120, 700, "rgba(178,224,246,.45)"],
+      [1000 + Math.sin(t / 13000) * 300, 120 + Math.sin(t / 9500) * 80, 560, "rgba(205,236,250,.55)"],
+    ];
+    for (const [x, y, r, col] of luces) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, col); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+
+    // Posiciones: trayectorias suaves alrededor de su punto, sin saltos
+    const pan = Math.sin(t / 16000) * 40;
     for (const n of nodos) {
-      n.x += n.vx; n.y += n.vy;
-      if (n.x < -80) n.x = W + 80; if (n.x > W + 80) n.x = -80;
-      if (n.y < -80) n.y = H + 40; if (n.y > H + 40) n.y = -80;
+      n.x = n.ax + Math.sin(t * n.w1 + n.p1) * n.A1 + Math.sin(t * n.w2 + n.p2) * n.A2 + pan * n.z;
+      n.y = n.ay + Math.cos(t * n.w1 * .9 + n.p2) * n.A1 * .7 + Math.sin(t * n.w2 * 1.1 + n.p1) * n.A2;
+      n.a += (mascara(n.x, n.y) - n.a) * .04;
     }
-    // líneas
+
+    // Conexiones
     const pares = [];
-    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+    ctx.lineCap = "round";
+    for (let i = 0; i < nodos.length; i++) for (let j = i + 1; j < nodos.length; j++) {
       const a = nodos[i], b = nodos[j];
+      if (Math.abs(a.z - b.z) > .3) continue;
+      const lim = 250 + 150 * Math.min(a.z, b.z);
       const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < DIST) {
-        const al = (1 - d / DIST);
-        ctx.strokeStyle = `rgba(120,175,208,${.42 * al})`;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        pares.push([a, b]);
-      }
+      if (d > lim) continue;
+      const k = Math.pow(1 - d / lim, 1.4);
+      const al = k * .85 * Math.min(a.z, b.z) * Math.min(a.a, b.a);
+      const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      g.addColorStop(0, `rgba(108,168,204,${al * .4})`);
+      g.addColorStop(.5, `rgba(108,168,204,${al})`);
+      g.addColorStop(1, `rgba(108,168,204,${al * .4})`);
+      ctx.strokeStyle = g; ctx.lineWidth = .8 + 1.1 * Math.min(a.z, b.z);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      if (k > .25 && Math.min(a.z, b.z) > .6) pares.push([a, b]);
     }
-    // pulsos que viajan por las conexiones
-    if (t - ultimoPulso > 380 && pares.length) {
+
+    // Pulsos
+    if (t - ultimoPulso > 650 && pares.length) {
       ultimoPulso = t;
       const [a, b] = pares[Math.floor(Math.random() * pares.length)];
-      pulsos.push({ a, b, p: 0, v: rnd(.006, .012) });
+      const [o, d] = Math.random() < .5 ? [a, b] : [b, a];
+      pulsos.push({ o, d, p: 0, v: rnd(.0035, .006) });
     }
     for (let i = pulsos.length - 1; i >= 0; i--) {
       const q = pulsos[i]; q.p += q.v;
-      if (q.p >= 1) { pulsos.splice(i, 1); continue; }
-      const x = q.a.x + (q.b.x - q.a.x) * q.p, y = q.a.y + (q.b.y - q.a.y) * q.p;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, 14);
-      g.addColorStop(0, "rgba(63,141,184,.9)"); g.addColorStop(1, "rgba(63,141,184,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fill();
+      if (q.p >= 1) { q.d.brillo = 1; pulsos.splice(i, 1); continue; }
+      const e = q.p < .5 ? 2 * q.p * q.p : 1 - Math.pow(-2 * q.p + 2, 2) / 2;
+      const al = Math.min(q.o.a, q.d.a);
+      for (let s = 0; s < 7; s++) {
+        const pe = Math.max(0, e - s * .022);
+        const x = q.o.x + (q.d.x - q.o.x) * pe, y = q.o.y + (q.d.y - q.o.y) * pe;
+        const rr = (s === 0 ? 9 : 6 - s * .6);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, rr * 2);
+        g.addColorStop(0, `rgba(63,150,200,${(s === 0 ? .95 : .4 - s * .05) * al})`);
+        g.addColorStop(1, "rgba(63,150,200,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr * 2, 0, Math.PI * 2); ctx.fill();
+      }
     }
+
+    // Polvo
+    for (const p of polvo) {
+      p.y -= p.v; p.x += Math.sin(t / 3000 + p.f) * .12;
+      if (p.y < -10) { p.y = H + 10; p.x = rnd(0, W); }
+      const al = (.25 + .25 * Math.sin(t / 900 + p.f)) * mascara(p.x, p.y);
+      ctx.fillStyle = `rgba(255,255,255,${al + .25})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Personas
     for (const n of nodos) {
-      const resp = 1 + Math.sin(t / 1400 + n.fase) * .04;
-      persona(n.x, n.y, n.r * resp, .9);
+      const resp = 1 + Math.sin(t / 1600 + n.p3) * .035 + n.brillo * .08;
+      const r = n.r * resp;
+      if (n.brillo > .01) {
+        const g = ctx.createRadialGradient(n.x, n.y, r * .9, n.x, n.y, r * 2.1);
+        g.addColorStop(0, `rgba(79,169,212,${.35 * n.brillo * n.a})`);
+        g.addColorStop(1, "rgba(79,169,212,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, r * 2.1, 0, Math.PI * 2); ctx.fill();
+        n.brillo *= .965;
+      }
+      const sp = sprite(n.r);
+      const esc = r / Math.round(n.r);
+      const s = sp.s * esc;
+      ctx.globalAlpha = n.a * (.45 + .55 * n.z);
+      ctx.drawImage(sp.c, n.x - s / 2, n.y - s / 2, s, s);
+      ctx.globalAlpha = 1;
     }
     requestAnimationFrame(cuadro);
   }
