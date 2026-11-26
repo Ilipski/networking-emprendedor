@@ -200,26 +200,7 @@
 <div class="stage" id="stage">
   <canvas id="red" width="1920" height="1080"></canvas>
 
-  <!-- 1. Nube de palabras con QR -->
-  <section class="slide nube-slide" data-tipo="nube">
-    <div class="nube-cab">
-      <div>
-        <div class="etiqueta">Participa · Responde en una palabra</div>
-        <div class="pregunta" id="pregunta"></div>
-      </div>
-    </div>
-    <div class="nube" id="nube">
-      <div class="nube-vacia" id="vacia"><div>Esperando las primeras palabras<span class="puntos"><span>.</span><span>.</span><span>.</span></span></div></div>
-    </div>
-    <div class="qr-card">
-      <div id="qr"></div>
-      <div class="paso">Escanea y responde</div>
-      <div class="estado" id="estado"><i></i><span>Conectando</span></div>
-    </div>
-    <div class="total"><b id="total">0</b>respuestas</div>
-  </section>
-
-  <!-- 2. Portada -->
+  <!-- 1. Portada -->
   <section class="slide portada" data-tipo="portada">
     <h1>
       <span class="linea" data-letras>NETWORKING</span>
@@ -228,7 +209,7 @@
     <div class="sub"><span class="raya izq"></span>SAGO A.G. - MULTIGREMIAL<span class="raya der"></span></div>
   </section>
 
-  <!-- 3-5. Historias que inspiran -->
+  <!-- 2-4. Historias que inspiran -->
   <section class="slide persona" data-tipo="persona">
     <div class="foto-wrap">
       <svg class="anillo" viewBox="0 0 560 560"><circle class="a2" cx="280" cy="280" r="272"/><circle class="a1" cx="280" cy="280" r="262"/></svg>
@@ -274,6 +255,34 @@
     </div>
   </section>
 
+  <!-- 5. Nube de palabras con QR -->
+  <section class="slide nube-slide" data-tipo="nube">
+    <div class="nube-cab">
+      <div>
+        <div class="etiqueta">Participa · Responde en una palabra</div>
+        <div class="pregunta" id="pregunta"></div>
+      </div>
+    </div>
+    <div class="nube" id="nube">
+      <div class="nube-vacia" id="vacia"><div>Esperando las primeras palabras<span class="puntos"><span>.</span><span>.</span><span>.</span></span></div></div>
+    </div>
+    <div class="qr-card">
+      <div id="qr"></div>
+      <div class="paso">Escanea y responde</div>
+      <div class="estado" id="estado"><i></i><span>Conectando</span></div>
+    </div>
+    <div class="total"><b id="total">0</b>respuestas</div>
+  </section>
+
+  <!-- 6. Portada de nuevo (cierre) -->
+  <section class="slide portada" data-tipo="portada">
+    <h1>
+      <span class="linea" data-letras>NETWORKING</span>
+      <span class="linea" data-letras>EMPRENDEDOR</span>
+    </h1>
+    <div class="sub"><span class="raya izq"></span>SAGO A.G. - MULTIGREMIAL<span class="raya der"></span></div>
+  </section>
+
   <footer class="pie">
     <img class="sago" src="img/logo-sago.png" alt="SAGO">
     <span class="sep"></span>
@@ -285,7 +294,7 @@
 
 <div class="ayuda" id="ayuda">
   <div><kbd>→</kbd> / <kbd>Espacio</kbd> / clic: siguiente</div>
-  <div><kbd>←</kbd>: anterior · <kbd>1</kbd>–<kbd>5</kbd>: ir a lámina</div>
+  <div><kbd>←</kbd>: anterior · <kbd>1</kbd>–<kbd>6</kbd>: ir a lámina</div>
   <div><kbd>F</kbd>: pantalla completa</div>
   <div><kbd>T</kbd>: palabra de prueba (solo en esta pantalla)</div>
   <div><kbd>R</kbd>: vaciar la nube (pide confirmar)</div>
