@@ -10,7 +10,7 @@
 <title>Networking Emprendedor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@500;600;700;800&family=Noto+Serif+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
@@ -24,7 +24,7 @@
     --teal: #1a9e9a;
     --fah: #5f7a66;
     --texto: #183447;
-    --serif: "Noto Serif Display", Georgia, serif;
+    --titulo: "Montserrat", "Open Sans", system-ui, sans-serif;
     --sans: "Open Sans", system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -71,7 +71,7 @@
   /* Portada */
   .portada { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .portada h1 {
-    font-family: var(--serif); font-weight: 800; color: var(--navy);
+    font-family: var(--titulo); font-weight: 800; color: var(--navy);
     font-size: 176px; line-height: .98; letter-spacing: 1px;
   }
   .portada h1 .linea { display: block; overflow: hidden; padding: 0 20px 8px; }
@@ -112,7 +112,7 @@
   .foto img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.12); }
   .activa .foto img { animation: kenburns 14s ease-out forwards .35s; }
   @keyframes kenburns { to { transform: scale(1); } }
-  .foto .iniciales { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 800; font-size: 180px; color: #fff; letter-spacing: 4px; }
+  .foto .iniciales { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--titulo); font-weight: 800; font-size: 180px; color: #fff; letter-spacing: 4px; }
   .anillo { position: absolute; inset: 0; width: 560px; height: 560px; transform: rotate(-90deg); }
   .anillo circle { fill: none; stroke-linecap: round; }
   .anillo .a1 { stroke: var(--navy); stroke-width: 5; stroke-dasharray: 1700; stroke-dashoffset: 1700; }
@@ -133,7 +133,7 @@
   .activa .etiqueta { animation: aparecer .8s ease forwards .4s; }
   .activa .etiqueta::before { animation: crecer .9s cubic-bezier(.2,.8,.2,1) forwards .6s; }
   @keyframes crecer { to { width: 80px; } }
-  .nombre { margin-top: 26px; font-family: var(--serif); font-weight: 800; font-size: 124px; line-height: 1; color: var(--navy); }
+  .nombre { margin-top: 26px; font-family: var(--titulo); font-weight: 800; font-size: 124px; line-height: 1; color: var(--navy); }
   .nombre .linea { display: block; overflow: hidden; padding-bottom: 10px; }
   .nombre .linea > span { display: inline-block; transform: translateY(110%); }
   .activa .nombre .linea > span { animation: subir 1s cubic-bezier(.2,.9,.25,1) forwards; }
@@ -152,7 +152,7 @@
   .nube-slide { padding: 64px 90px 0; }
   .nube-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 60px; }
   .nube-cab .etiqueta { font-size: 24px; letter-spacing: 6px; }
-  .pregunta { margin-top: 16px; font-family: var(--serif); font-weight: 800; font-size: 58px; line-height: 1.08; color: var(--navy); max-width: 1300px; opacity: 0; }
+  .pregunta { margin-top: 16px; font-family: var(--titulo); font-weight: 800; font-size: 58px; line-height: 1.08; color: var(--navy); max-width: 1300px; opacity: 0; }
   .activa .pregunta { animation: aparecer 1s ease forwards .5s; }
   .qr-card {
     position: absolute; right: 90px; top: 64px; width: 400px;
@@ -186,7 +186,7 @@
   .nube-vacia .puntos span:nth-child(3) { animation-delay: .4s; }
   @keyframes puntito { 0%,100% { opacity: .2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-8px); } }
   .total { position: absolute; right: 90px; top: 690px; width: 400px; text-align: center; font-weight: 700; font-size: 24px; color: rgba(11,74,110,.6); }
-  .total b { display: block; font-family: var(--serif); font-size: 84px; font-weight: 800; color: var(--navy); line-height: 1; }
+  .total b { display: block; font-family: var(--titulo); font-size: 84px; font-weight: 800; color: var(--navy); line-height: 1; }
 
   /* Ayuda */
   .ayuda { position: fixed; left: 20px; bottom: 20px; z-index: 50; background: rgba(13,36,51,.92); color: #e8f4fa; padding: 18px 22px; border-radius: 14px; font: 600 14px/1.7 var(--sans); display: none; }
